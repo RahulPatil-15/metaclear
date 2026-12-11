@@ -1,31 +1,95 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>MetaClear · See and remove hidden photo data</title>
+    <meta name="description" content="Check what your photo reveals and remove it in your browser. Nothing is uploaded.">
+    <meta name="theme-color" content="#000000">
+    <link rel="icon" href="favicon.svg" type="image/svg+xml">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <nav class="navbar">
+        <a class="logo" href="#top">Meta<span>Clear</span></a>        <div class="nav-links">
+            <a href="#how">How it works</a>
+            <a href="#removed">What's removed</a>
+            <a href="#faq">FAQ</a>
+            <a href="https://github.com/RahulPatil-15/metaclear">GitHub</a>
+        </div>
+    </nav>
 
-    <head>
-        <title>MetaClear</title>
-        <meta name="viewport" content="width=device-width, initial-scale=1">
-        <link rel="stylesheet" href="style.css">
+    <main class="hero" id="top">
 
-    </head>
-    <body>
-        <h1>MetaClear</h1>
-
-        <p id="status"></p>
+        <div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
+        <div class="chip c1" aria-hidden="true"><small>Example · Location</small>18.5204° N, 73.8567° E</div>
+        <div class="chip c2" aria-hidden="true"><small>Example · Device</small>Pixel 8 Pro</div>
+        <div class="chip c3" aria-hidden="true"><small>Example · Taken</small>14 Mar, 6:42 PM</div>
+        <div class="chip c4" aria-hidden="true"><small>Example · Lens</small>f/1.7 · 1/120s · ISO 64</div>
         
-        <pre id="metaOutput"></pre>
+        <p class="badge">Runs in your browser. No uploads.</p>
+       
+        <h1>Meta<span>Clear</span></h1>
+        <p class="subline">See what your photo reveals, and remove it before you share.</p>
+
         <input type="file" id="fileInput" accept="image/*">
+        <div id="picker">
+            <label class="btn" for="fileInput">Choose a photo</label>
+            <p id="pickError"></p>
+        </div>
 
-        <button id="cleanBtn">Clean metadata</button>
-        <canvas id="canvas"></canvas>
-        <button id="downloadBtn" disabled>Download clean image</button>
+        <div class="result" id="result" hidden>
+            <button class="close" id="closeBtn" aria-label="Remove photo">✕</button>
+            <div class="photo"><canvas id="canvas"></canvas></div>
+            <div class="info">
+                <div id="metaOutput"></div>
+                <p id="status" aria-live="polite"></p>
+                <div class="actions">
+                    <button class="btn" id="cleanBtn">Clean metadata</button>
+                    <button class="btn ghost" id="downloadBtn" disabled>Download</button>
+                </div>
+            </div>
+        </div>
+    </main>
+    <div class="ticker" aria-hidden="true">
+    <div>
+        <span>GPS location</span><span>Camera model</span><span>Date and time</span><span>Lens</span><span>Exposure</span><span>Software</span>
+        <span>GPS location</span><span>Camera model</span><span>Date and time</span><span>Lens</span><span>Exposure</span><span>Software</span>
+    </div>
+    </div>
 
 
-        <script src="https://cdn.jsdelivr.net/npm/exifr/dist/full.umd.js"></script>
-        <script src="script.js"></script>
-        
+    <section class="section" id="how">
+        <h2>How it works</h2>
+        <div class="grid">
+            <div class="card"><span>01</span><h3>Choose</h3><p>Pick a photo. Your browser reads it locally.</p></div>
+            <div class="card"><span>02</span><h3>Inspect</h3><p>See the hidden data stored inside the file.</p></div>
+            <div class="card"><span>03</span><h3>Clean</h3><p>The pixels are redrawn and saved as a new PNG.</p></div>
+        </div>
+    </section>
 
-    </body>
+    <section class="section" id="removed">
+        <h2>What gets removed</h2>
+        <div class="grid">
+            <div class="card"><h3>Location</h3><p>GPS coordinates of where it was taken.</p></div>
+            <div class="card"><h3>Device</h3><p>Camera or phone make and model.</p></div>
+            <div class="card"><h3>Time</h3><p>Date and time of capture.</p></div>
+        </div>
+    </section>
 
+    <section class="section" id="faq">
+        <h2>Questions</h2>
+        <div class="faq">
+            <details><summary>Is my photo uploaded?</summary><p>No. Everything happens on your device.</p></details>
+            <details><summary>Why is the download a PNG?</summary><p>The image is redrawn and exported as PNG, so the file can be larger than the original.</p></details>
+            <details><summary>Does this hide faces or text?</summary><p>No. It removes hidden data, not anything visible in the picture.</p></details>
+        </div>
+    </section>
 
+    <footer>MetaClear. Built by Rahul Patil.</footer>
 
+    <script src="https://cdn.jsdelivr.net/npm/exifr/dist/full.umd.js"></script>
+    <script src="script.js"></script>
+</body>
 </html>

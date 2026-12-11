@@ -1,54 +1,104 @@
+const $ = (id) => document.getElementById(id);
+const fileInput = $("fileInput");
+const canvas = $("canvas");
+let current = 0;
 
-const fileInput= document.getElementById("fileInput");
+function reset() {
+    current++;
+    fileInput.value = "";
+    $("result").hidden = true;
+    $("picker").hidden = false;
+    $("pickError").textContent = "";
+    $("status").textContent = "";
+    $("metaOutput").textContent = "";
+    $("downloadBtn").disabled = true;
+}
 
-fileInput.addEventListener("change", function() {
+function addRow(label, value) {
+    const row = document.createElement("div");
+    row.className = "row";
+    const name = document.createElement("span");
+    const text = document.createElement("span");
+    name.textContent = label;
+    text.textContent = value;
+    row.append(name, text);
+    $("metaOutput").append(row);
+}
 
-    document.getElementById("downloadBtn").disabled = true;
-    document.getElementById("status").textContent = "";
+function showData(data) {
+    $("metaOutput").textContent = "";
+    if (!data) return addRow("Metadata", "None found");
 
+    const hasGps = data.latitude !== undefined;
+    addRow("Location", hasGps ? data.latitude.toFixed(4) + ", " + data.longitude.toFixed(4) : "Not found");
+    addRow("Device", [data.Make, data.Model].filter(Boolean).join(" ") || "Not found");
+    addRow("Taken", data.DateTimeOriginal ? data.DateTimeOriginal.toLocaleString() : "Not found");
+    addRow("Software", data.Software || "Not found");
+    addRow("Total fields", Object.keys(data).length);
+}
 
+fileInput.addEventListener("change", function () {
     const file = fileInput.files[0];
-    exifr.parse(file).then(function (data) {
-        document.getElementById("metaOutput").textContent =
-        data ? JSON.stringify(data, null, 2) : "No metadata found.";
-    }).catch(function () {
-        document.getElementById("metaOutput").textContent =
-        "No readable metadata in this file."
-
-    });
-    
-    
-    
+    if (!file) return;
+    reset();
+    const id = current;
+    const url = URL.createObjectURL(file);
     const img = new Image();
 
-    img.src = URL.createObjectURL(fileInput.files[0]);
+    img.onload = async function () {
+        URL.revokeObjectURL(url);
+        const data = await exifr.parse(file).catch(() => null);
+        if (id !== current) return;
 
-    img.onload = function () { 
-
-        const canvas = document.getElementById("canvas");
-        canvas.width = img.width; canvas.height = img.height;
+        canvas.width = img.width;
+        canvas.height = img.height;
         canvas.getContext("2d").drawImage(img, 0, 0);
+        showData(data);
 
+        $("picker").hidden = true;
+        $("result").hidden = false;
+        const fits = $("result").offsetHeight < window.innerHeight - 80;
+        $("result").scrollIntoView({ behavior: "smooth", block: fits ? "center" : "start" });
     };
 
+    img.onerror = function () {
+        $("pickError").textContent = "This image format is not supported by your browser.";
+    };
+
+    img.src = url;
 });
 
-const downloadBtn = document.getElementById("downloadBtn");
-
-downloadBtn.addEventListener("click", function(){
-
-    const canvas = document.getElementById("canvas");
-    const link = document.createElement("a");
-    link.download = "clean-image.png";
-    link.href = canvas.toDataURL("image/png");
-    link.click();
-
+$("cleanBtn").addEventListener("click", function () {
+    $("metaOutput").textContent = "";
+    addRow("Metadata", "Removed");
+    $("status").textContent = "Your clean copy is ready.";
+    $("downloadBtn").disabled = false;
 });
 
-const cleanBtn = document.getElementById("cleanBtn");
+$("downloadBtn").addEventListener("click", function () {
+    canvas.toBlob(function (blob) {
+        const link = document.createElement("a");
+        link.href = URL.createObjectURL(blob);
+        link.download = "clean-image.png";
+        link.click();
+        setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+    }, "image/png");
+});
 
-cleanBtn.addEventListener("click", function() {
-    document.getElementById("metaOutput").textContent = "Metadata removed. The image below is clean.";
-    document.getElementById("downloadBtn").disabled = false;
-    document.getElementById("status").textContent = "Ready to download.";
+$("closeBtn").addEventListener("click", function () {
+    reset();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+});
+
+const watcher = new IntersectionObserver(function (entries) {
+    entries.forEach(function (entry) {
+        if (!entry.isIntersecting) return;
+        entry.target.classList.add("show");
+        watcher.unobserve(entry.target);
+    });
+}, { threshold: 0.2 });
+
+document.querySelectorAll(".section h2, .card, details").forEach(function (el) {
+    el.classList.add("reveal");
+    watcher.observe(el);
 });
